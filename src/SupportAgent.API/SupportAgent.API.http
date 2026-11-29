@@ -1,0 +1,6 @@
+@SupportAgent.API_HostAddress = http://localhost:5058
+
+GET {{SupportAgent.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

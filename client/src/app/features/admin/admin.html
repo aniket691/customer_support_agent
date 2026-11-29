@@ -1,0 +1,48 @@
+<main>
+  <header>
+    <h1>Support desk</h1>
+    <a routerLink="/support">Open the assistant</a>
+  </header>
+  @if (metrics(); as metrics) {
+    <section class="cards">
+      <article><span>Conversations</span><strong>{{ metrics.totalConversations }}</strong></article>
+      <article><span>Resolved</span><strong>{{ metrics.resolvedConversations }}</strong></article>
+      <article><span>Escalated</span><strong>{{ metrics.escalatedConversations }}</strong></article>
+      <article><span>Average latency</span><strong>{{ (metrics.averageResponseMs ?? 0) | number: '1.0-0' }} ms</strong></article>
+    </section>
+    <h2>Common intents</h2>
+    @for (intent of metrics.commonQueries; track intent.intent) {
+      <p>{{ intent.intent }} · {{ intent.count }}</p>
+    } @empty { <p>No intents recorded yet.</p> }
+  }
+  <h2>Knowledge</h2>
+  <input type="file" accept=".txt,.pdf,text/plain,application/pdf" (change)="upload($event)" />
+  @if (notice()) { <p role="status">{{ notice() }}</p> }
+  <h2>Tickets</h2>
+  @for (ticket of tickets(); track ticket.id) {
+    <article>
+      <div class="ticket-head">
+        <strong>{{ ticket.reason }}</strong>
+        <label>
+          Status
+          <select [value]="ticket.status" (change)="setStatus(ticket, $event)">
+            <option value="Open">Open</option>
+            <option value="InProgress">In progress</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </label>
+      </div>
+      <p>{{ ticket.summary }}</p>
+      <button type="button" (click)="open(ticket)">Read transcript</button>
+    </article>
+  } @empty { <p>No tickets yet.</p> }
+  @if (selected(); as ticket) {
+    <section>
+      <h2>Transcript</h2>
+      <p>{{ ticket.reason }} · {{ ticket.status }}</p>
+      @for (message of transcript(); track message.id) {
+        <p><strong>{{ message.role }}</strong> {{ message.content }}</p>
+      } @empty { <p>This conversation has no messages.</p> }
+    </section>
+  }
+</main>

@@ -1,0 +1,70 @@
+<div class="shell">
+  <aside>
+    <header>
+      <strong>{{ session.name() }}</strong>
+      <button type="button" (click)="logout()">Sign out</button>
+    </header>
+    @if (session.isAdmin()) {
+      <a routerLink="/admin">Desk</a>
+    }
+    <h2>Orders</h2>
+    @for (order of orders(); track order.orderNumber) {
+      <article>
+        <strong>{{ order.orderNumber }}</strong>
+        <span>{{ order.status }} · {{ order.total | currency: 'USD' }}</span>
+      </article>
+    } @empty {
+      <p>No orders on this account.</p>
+    }
+    <h2>History</h2>
+    <button type="button" (click)="start()">New conversation</button>
+    @for (item of history(); track item.id) {
+      <button type="button" class="history" (click)="open(item)">{{ item.startedAt | date: 'short' }} · {{ item.status }}</button>
+    }
+  </aside>
+  <section>
+    <p class="state">{{ label(state()) }}</p>
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (permissionError()) { <p class="error" role="alert">{{ permissionError() }}</p> }
+    @if (active(); as conversation) {
+      <div class="transcript">
+        @for (message of conversation.messages; track message.id) {
+          <div [class]="message.role">
+            <p>{{ message.content }}</p>
+            @if (message.citations.length) {
+              <ul class="sources">
+                @for (source of message.citations; track source.documentId + source.chunkIndex) {
+                  <li>{{ source.title }} · @if (source.page != null) { page {{ source.page }}, } chunk {{ source.chunkIndex + 1 }}</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+      @if (awaitingConfirmation()) {
+        <div class="confirm" role="dialog" aria-label="Confirm cancellation">
+          <p>Cancel this order? Nothing changes until you confirm.</p>
+          <button type="button" (click)="confirm(true)">Confirm cancellation</button>
+          <button type="button" (click)="confirm(false)">Keep the order</button>
+        </div>
+      }
+      @if (state() === 'review') {
+        <label>Check the transcript before sending
+          <textarea [ngModel]="transcript()" (ngModelChange)="transcript.set($event)" name="transcript"></textarea>
+        </label>
+        <button type="button" (click)="sendTranscript()">Send transcript</button>
+      }
+      <form (ngSubmit)="send()">
+        <input [ngModel]="draft()" (ngModelChange)="draft.set($event)" name="draft" placeholder="Ask about an order" />
+        <button type="submit">Send</button>
+      </form>
+      <div class="voice">
+        <button type="button" (click)="listen()">Hold to talk</button>
+        <button type="button" (click)="stopListening()">Stop</button>
+        <button type="button" (click)="interrupt()">Interrupt</button>
+      </div>
+    } @else {
+      <p class="empty">Start a conversation to see the transcript.</p>
+    }
+  </section>
+</div>
